@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>buglens live demo</title>
+<style>
+:root{--ink:#1b1633;--muted:#5b5470;--card:#fff;--line:#e6e1f5;--violet:#6d28d9;--coral:#f43f5e;--amber:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f6f4fc;line-height:1.55}
+.hero{background:linear-gradient(125deg,#1e1b4b,#6d28d9 45%,#f43f5e 85%,#f59e0b);color:#fff;padding:3.2rem 1.2rem 4.5rem;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);top:-180px;right:-80px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 1.2rem;position:relative;z-index:1}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);margin:0 0 .4rem;letter-spacing:-.02em}
+.hero p{max-width:640px;margin:0;font-size:1.12rem;opacity:.94}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);padding:.2rem .7rem;border-radius:999px;font-size:.85rem;margin-bottom:1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:-2.6rem auto 1.4rem}
+.stat{background:var(--card);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 12px 30px rgba(30,27,75,.14)}
+.stat b{font-size:1.7rem;display:block}.stat span{color:var(--muted);font-size:.9rem}
+.presets{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:#fff;padding:.5rem 1.1rem}
+button[aria-pressed="true"]{background:var(--violet);color:#fff;border-color:var(--violet)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-bottom:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem;box-shadow:0 6px 18px rgba(30,27,75,.07)}
+.card h2{margin:.1rem 0 .8rem;font-size:1.15rem}
+.pill{display:inline-block;padding:.12rem .65rem;border-radius:999px;font-size:.82rem;font-weight:600}
+.high{background:#ffe4e6;color:#9f1239}.low{background:#dcfce7;color:#166534}.critical{background:#9f1239;color:#fff}
+.meter{height:12px;background:#efeafd;border-radius:999px;overflow:hidden;margin:.5rem 0}
+.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--coral));transition:width .7s ease}
+ol.steps{margin:0;padding-left:1.3rem}ol.steps li{margin:.45rem 0}
+.time{font-variant-numeric:tabular-nums;color:var(--violet);font-weight:700}
+.timeline{list-style:none;margin:0;padding:0 0 0 1.1rem;border-left:3px solid var(--line)}
+.timeline li{position:relative;padding:.35rem 0 .35rem .6rem}
+.timeline li::before{content:"";position:absolute;left:-1.42rem;top:.75rem;width:11px;height:11px;border-radius:50%;background:var(--violet)}
+.kind{text-transform:uppercase;font-size:.72rem;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.dup{margin:.7rem 0}.dup .meter i{background:linear-gradient(90deg,var(--violet),var(--coral))}
+.check{list-style:none;margin:0;padding:0}.check li{margin:.35rem 0}
+.ok{color:#166534;font-weight:700}.miss{color:#b45309;font-weight:700}
+pre{background:#1e1b4b;color:#ede9fe;border-radius:14px;padding:1rem;overflow:auto;font-size:.85rem;max-height:340px}
+footer{padding:2rem 0 3rem;color:var(--muted)}a{color:var(--violet)}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<span class="badge">Screen recording to bug report</span>
+<h1>buglens</h1>
+<p>Drop in a recording transcript. Get reproduction steps, expected against actual, severity with reasons, likely duplicates, and a ready to file issue. Secrets are redacted before anything is written.</p>
+</div></header>
+<main class="wrap">
+<section class="stats" aria-label="Report summary">
+<div class="stat"><b id="stat-severity">high</b><span>severity</span></div>
+<div class="stat"><b id="stat-priority">P0</b><span>priority</span></div>
+<div class="stat"><b id="stat-complete">90%</b><span>completeness</span></div>
+<div class="stat"><b id="stat-redact">2</b><span>redactions applied</span></div>
+</section>
+<div class="presets" role="group" aria-label="Example recordings">
+<button data-preset="checkout" aria-pressed="true">Checkout failure</button>
+<button data-preset="login" aria-pressed="false">Login failure</button>
+<button data-preset="cosmetic" aria-pressed="false">Cosmetic glitch</button>
+</div>
+<h2 id="report-title" aria-live="polite"></h2>
+<div class="grid">
+<section class="card"><h2>Steps to reproduce</h2><ol class="steps" id="steps"></ol>
+<h2 style="margin-top:1.2rem">Expected against actual</h2>
+<p><strong>Expected:</strong> <span id="expected"></span></p>
+<p><strong>Actual:</strong> <span id="actual"></span></p></section>
+<section class="card"><h2>Severity</h2>
+<span class="pill high" id="severity-pill">high</span>
+<div class="meter" aria-hidden="true"><i id="severity-meter" style="width:54%"></i></div>
+<p id="severity-score"></p><ul id="severity-reasons"></ul>
+<h2>Possible duplicates</h2><div id="duplicates"></div></section>
+<section class="card"><h2>Recording timeline</h2><ul class="timeline" id="timeline"></ul></section>
+<section class="card"><h2>Missing information checklist</h2><ul class="check" id="checklist"></ul>
+<h2 style="margin-top:1.2rem">Environment</h2><ul class="check" id="environment"></ul></section>
+</div>
+<section class="card"><h2>GitHub issue markdown</h2>
+<button id="copy">Copy issue markdown</button> <span id="copied" aria-live="polite"></span>
+<pre id="issue"></pre></section>
+</main>
+<footer><div class="wrap">buglens runs offline on the Python standard library. Source and docs: <a href="https://github.com/mekala27-45/buglens">github.com/mekala27-45/buglens</a></div></footer>
+<script>
+const DATA={
+checkout:{title:"[checkout] Checkout failed with a server error and the spinner never stops",severity:"high",score:54,priority:"P0",complete:90,redactions:2,
+steps:[["00:00","Open checkout page"],["00:10","Enter card number: [redacted-card]"],["00:15","Click Pay now button"]],
+expected:"The order confirmation page appears",actual:"The spinner is stuck every time",
+reasons:["blocking failure: error, failed, stuck","server error response in network events","reproduces every time or for all users"],
+dups:[[128,"Pay now spinner stuck after server error",0.55,"likely duplicate"]],
+timeline:[["00:00","navigation","Checkout page"],["00:04","ocr","Order summary. Total 84.00. Pay now button visible."],["00:07","speech","I am signed in as [redacted-email] and I will pay now."],["00:15","click","Pay now"],["00:17","network","POST /api/checkout/confirm failed (500)"],["00:18","error","Checkout failed with a server error and the spinner never stops"],["00:22","speech","It should show the confirmation page, instead the spinner is stuck every time."]],
+checklist:[["Reproduction steps",1],["Expected result",1],["Actual result",1],["App and version",1],["Operating system or device",1],["Browser",1],["Page or screen",1],["Frequency",1],["Error evidence",1],["Workaround noted",0]],
+env:["app: Shopfront","version: 4.2.1","os: macOS 15","browser: Chrome 131","url: https://shop.example/checkout"]},
+login:{title:"Login stays on the sign in page",severity:"high",score:72,priority:"P0",complete:90,redactions:0,
+steps:[["00:00","Open login page"],["00:04","Enter email field: a value"],["00:08","Click Sign in button"]],
+expected:"Open the dashboard",actual:"It stays on login every time",
+reasons:["blocking failure: failed, error","server error response in network events","reproduces every time or for all users"],
+dups:[[64,"Sign in returns to login page after submit",0.48,"possible duplicate"]],
+timeline:[["00:00","navigation","login page"],["00:08","click","Sign in button"],["00:10","network","POST /api/login failed (500)"],["00:12","error","Login failed with a server error"],["00:15","speech","It should open the dashboard, instead it stays on login every time."]],
+checklist:[["Reproduction steps",1],["Expected result",1],["Actual result",1],["App and version",1],["Operating system or device",1],["Browser",1],["Page or screen",1],["Frequency",1],["Error evidence",1],["Workaround noted",0]],
+env:["app: Shopfront","version: 4.2.1","os: Windows 11","browser: Edge 131","url: https://shop.example/login"]},
+cosmetic:{title:"[settings] Icon alignment and spacing look wrong",severity:"low",score:24,priority:"P3",complete:50,redactions:0,
+steps:[["00:00","Open settings page"],["00:03","Click Profile tab"]],
+expected:"Not stated in the recording",actual:"Not stated in the recording",
+reasons:["cosmetic signal: alignment, spacing, icon, cosmetic"],
+dups:[],
+timeline:[["00:00","navigation","Settings page"],["00:03","click","Profile tab"],["00:06","speech","The icon alignment and spacing look wrong, purely cosmetic."]],
+checklist:[["Reproduction steps",1],["Expected result",0],["Actual result",0],["App and version",1],["Operating system or device",0],["Browser",1],["Page or screen",1],["Frequency",0],["Error evidence",0],["Workaround noted",0]],
+env:["app: Shopfront","version: 4.2.1","browser: Chrome 131"]}
+};
+const $=id=>document.getElementById(id);
+function render(name){
+ const d=DATA[name];
+ document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.preset===name)));
+ $("report-title").textContent=d.title;
+ $("stat-severity").textContent=d.severity;$("stat-priority").textContent=d.priority;
+ $("stat-complete").textContent=d.complete+"%";$("stat-redact").textContent=d.redactions;
+ $("steps").innerHTML=d.steps.map(s=>`<li><span class="time">[${s[0]}]</span> ${s[1]}</li>`).join("");
+ $("expected").textContent=d.expected;$("actual").textContent=d.actual;
+ const pill=$("severity-pill");pill.textContent=d.severity+" · "+d.priority;pill.className="pill "+d.severity;
+ $("severity-meter").style.width=d.score+"%";
+ $("severity-score").textContent="Score "+d.score+" of 100";
+ $("severity-reasons").innerHTML=d.reasons.map(r=>`<li>${r}</li>`).join("");
+ $("duplicates").innerHTML=d.dups.length?d.dups.map(x=>`<div class="dup">#${x[0]} ${x[1]}<div class="meter"><i style="width:${Math.round(x[2]*100)}%"></i></div><span class="kind">${x[3]} · similarity ${x[2].toFixed(2)}</span></div>`).join(""):"<p>No likely duplicates in existing issues.</p>";
+ $("timeline").innerHTML=d.timeline.map(e=>`<li><span class="time">${e[0]}</span> <span class="kind">${e[1]}</span><br>${e[2]}</li>`).join("");
+ $("checklist").innerHTML=d.checklist.map(c=>`<li><span class="${c[1]?"ok":"miss"}">${c[1]?"✓":"○"}</span> ${c[0]}</li>`).join("");
+ $("environment").innerHTML=d.env.map(e=>`<li>${e}</li>`).join("");
+ $("issue").textContent="# "+d.title+"\n\n## Steps to reproduce\n"+d.steps.map((s,i)=>`${i+1}. [${s[0]}] ${s[1]}`).join("\n")+"\n\n## Expected result\n"+d.expected+"\n\n## Actual result\n"+d.actual+"\n\n## Impact\nSeverity "+d.severity+" ("+d.score+" of 100), priority "+d.priority+"\nLabels: bug, severity:"+d.severity+", priority:"+d.priority.toLowerCase();
+ $("copied").textContent="";
+}
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.preset)));
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("issue").textContent);$("copied").textContent="Copied.";}catch(e){$("copied").textContent="Copy blocked by the browser. Select the text instead.";}});
+render("checkout");
+</script>
+</body>
+</html>
