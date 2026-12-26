@@ -1,0 +1,13 @@
+title: Login stays on the sign in page
+app: Shopfront
+version: 4.2.1
+os: Windows 11
+browser: Edge 131
+url: https://shop.example/login
+frequency: every time
+[00:00] navigation: login page
+[00:04] input: email field
+[00:08] click: Sign in button
+[00:10] network: POST /api/login failed 500
+[00:12] error: Login failed with a server error
+[00:15] speech: It should open the dashboard, instead it stays on login every time.

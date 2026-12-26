@@ -1,0 +1,17 @@
+[
+  {
+    "id": 128,
+    "title": "[checkout] Pay now spinner stuck after server error",
+    "body": "Clicking Pay now on checkout returns a 500 from confirm and the processing spinner never stops. Confirmation page never appears."
+  },
+  {
+    "id": 97,
+    "title": "Search results load slowly on mobile",
+    "body": "Search filter results take several seconds to render on a phone."
+  },
+  {
+    "id": 141,
+    "title": "Invoice PDF has overlapping totals",
+    "body": "Exported invoice totals overlap the footer text."
+  }
+]

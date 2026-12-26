@@ -1,0 +1,66 @@
+{
+  "title": "",
+  "expected": "the order confirmation page appears",
+  "actual": "",
+  "frequency": "every time",
+  "environment": {
+    "app": "Shopfront",
+    "version": "4.2.1",
+    "os": "macOS 15",
+    "browser": "Chrome 131",
+    "url": "https://shop.example/checkout",
+    "locale": "en-US"
+  },
+  "events": [
+    {
+      "t": 0,
+      "kind": "navigation",
+      "text": "Checkout page",
+      "target": "checkout page"
+    },
+    {
+      "t": 4,
+      "kind": "ocr",
+      "text": "Order summary. Total 84.00. Pay now button visible."
+    },
+    {
+      "t": 7,
+      "kind": "speech",
+      "text": "I am signed in as ajay@example.com and I will pay now."
+    },
+    {
+      "t": 10,
+      "kind": "input",
+      "text": "Card number field",
+      "target": "card number",
+      "value": "4111 1111 1111 1111"
+    },
+    {
+      "t": 15,
+      "kind": "click",
+      "text": "Pay now",
+      "target": "Pay now button"
+    },
+    {
+      "t": 17,
+      "kind": "network",
+      "text": "POST /api/checkout/confirm failed",
+      "status": "500"
+    },
+    {
+      "t": 18,
+      "kind": "error",
+      "text": "Checkout failed with a server error and the spinner never stops"
+    },
+    {
+      "t": 22,
+      "kind": "speech",
+      "text": "It should show the confirmation page, instead the spinner is stuck every time."
+    },
+    {
+      "t": 28,
+      "kind": "ocr",
+      "text": "Processing payment. Please wait."
+    }
+  ]
+}
